@@ -158,17 +158,23 @@ pick_storage() {
 }
 
 ensure_template() {
-  CT_TEMPLATE="$(pveam list local 2>/dev/null | awk '/debian-12-standard/ {print $2; exit}')"
-  if [ -z "$CT_TEMPLATE" ]; then
-    msg_info "Lade Debian-12-Template …"
-    pveam update >/dev/null 2>&1 || true
-    local avail
-    avail="$(pveam available --section system 2>/dev/null | awk '/debian-12-standard/ {print $2; exit}')"
-    [ -n "$avail" ] || avail="$(pveam available --section system 2>/dev/null | awk '/debian-12/ {print $2; exit}')"
-    [ -n "$avail" ] || die "Kein Debian-12-Template verfügbar (pveam prüfen)."
-    pveam download local "$avail" >/dev/null
-    CT_TEMPLATE="$avail"
+  # pveam list local: "local:vztmpl/<datei> <groesse>" – Dateiname per grep
+  # ziehen (NICHT awk $2, das ist die Größe "118.00MB" und pct schlägt dann
+  # mit "can't find file '118.00MB'" fehl – so passiert am 14.12.2026).
+  local arch ref
+  arch="$(dpkg --print-architecture 2>/dev/null || echo amd64)"
+  ref="$(pveam list local 2>/dev/null \
+        | grep -oE "vztmpl/debian-1[23]-standard[^ ]*_${arch}\.tar\.zst" \
+        | sort -rV | head -1 || true)"
+  if [ -z "$ref" ]; then
+    msg_info "Kein passendes Debian-Template vorhanden – lade herunter"
+    pveam download local "debian-12-standard_${arch}.tar.zst" >/dev/null 2>&1 || true
+    ref="$(pveam list local 2>/dev/null \
+          | grep -oE "vztmpl/debian-1[23]-standard[^ ]*_${arch}\.tar\.zst" \
+          | sort -rV | head -1 || true)"
   fi
+  [ -n "$ref" ] || die "Kein Debian-Template gefunden (pveam download local …)"
+  CT_TEMPLATE="local:$ref"
   msg_ok "Template: $CT_TEMPLATE"
 }
 
