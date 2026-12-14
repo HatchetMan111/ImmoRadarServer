@@ -67,6 +67,23 @@ def test_bewertung(db: Database) -> None:
     assert res["median_eur_m2"] and res["n"] >= 20, res
 
 
+def test_erkennung() -> None:
+    """Live-Bug 14.12.2026 (CT 109): Mietangebote standen als 'kauf' in der
+    DB (790 € 'Kaufpreis') und ein Dreifamilienhaus als Typ 'sonstige'."""
+    from immo_radar.normalize import detect_offer_type, detect_typ
+
+    assert detect_offer_type("Gemütliche Wohnung", preis_label="Mietwohnungen") == "miete"
+    assert detect_offer_type("Wohnung", preis_label="Eigentumswohnungen") == "kauf"
+    assert detect_offer_type("Haus", preis_label="Häuser zur Miete") == "miete"
+    assert detect_offer_type("Haus", preis_label="Häuser zum Kauf") == "kauf"
+    assert detect_offer_type("Wohnung", kaltmiete=900) == "miete"
+    assert detect_typ("Dreifamilienhaus in begehrter Lage") == "MFH"
+    assert detect_typ("Mehrfamilienhaus mit 6 Einheiten") == "MFH"
+    assert detect_typ("Einfamilienhaus mit Garten") == "EFH"
+    assert detect_typ("Doppelhaushälfte") == "EFH"
+    assert detect_typ("3-Zimmer-Wohnung") == "ETW"
+
+
 def test_rendite() -> None:
     settings = dict(config_mod.DEFAULTS)
     out = rendite.compute({"preis": 200000, "wohnflaeche_m2": 85,
@@ -174,6 +191,7 @@ def test_openimmo_und_aggregator() -> None:
 def main() -> int:
     db = test_db_ingest_dedup()
     test_bewertung(db)
+    test_erkennung()
     test_rendite()
     test_kleinanzeigen_mapping()
     test_url_import_blocked_und_jsonld()

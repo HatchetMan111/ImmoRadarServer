@@ -141,7 +141,7 @@ def create_app(db_path: str | None = None, *, start_workers: bool | None = None)
         adapters = build_adapters(settings)
         if not settings.get("kleinanzeigen_base_url"):
             db.record_adapter_disabled("kleinanzeigen", "B", "kleinanzeigen_base_url nicht gesetzt")
-        db.record_adapter_disabled("url_import", adapters["url_import"].klasse, "aktiv (URL-Import)")
+        db.record_adapter_ready("url_import", adapters["url_import"].klasse)
         if not settings.get("aggregator_url"):
             db.record_adapter_disabled("aggregator", "D", "0-€-Betrieb: deaktiviert")
 

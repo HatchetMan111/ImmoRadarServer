@@ -318,7 +318,7 @@ function AdapterView({ meldung, fehler, suche }) {
             {adapters.map((a) => (
               <tr key={a.portal}>
                 <td>{a.portal}</td><td>{a.klasse}</td>
-                <td><span className={a.status === "ok" ? "chip gut" : a.status === "blocked" ? "chip warn" : "chip"}>{a.status}</span></td>
+                <td><span className={a.status === "ok" || a.status === "ready" ? "chip gut" : a.status === "blocked" ? "chip warn" : "chip"}>{a.status}</span></td>
                 <td>{a.last_ok || "–"}</td><td className="klein">{a.last_error || "–"}</td>
                 <td>{a.hits_401}/{a.hits_403}/{a.hits_429}</td><td>{a.total_seen}</td>
               </tr>

@@ -86,10 +86,12 @@ def plz5(raw: Any) -> str | None:
     return m.group(1) if m else None
 
 
+# Reihenfolge wichtig: EFH-spezifische Muster vor dem allgemeinen
+# "familienhaus" (MFH) – sonst frisst MFH auch das Einfamilienhaus.
 _TYP_PATTERNS = (
     ("Grundstueck", r"grundst(ü|ue)ck|bauland|bauplatz"),
-    ("MFH", r"mehrfamilienhaus|multi.?familien|zinshaus|renditeobjekt|anlageobjekt"),
     ("EFH", r"einfamilienhaus|doppelhaus|reihenhaus|reihenendhaus|einfamilien"),
+    ("MFH", r"familienhaus|multi.?familien|zinshaus|renditeobjekt|anlageobjekt"),
     ("ETW", r"eigentumswohnung|wohnung|penthouse|maisonette|apartment|etw\b"),
 )
 
@@ -107,10 +109,26 @@ def detect_typ(text: str | None, category: str | None = None) -> str:
 
 def detect_offer_type(text: str | None, preis_label: str | None = None,
                       kaltmiete: Any = None) -> str:
+    """Kauf oder Miete erkennen.
+
+    `preis_label` trägt idealerweise die Portal-Kategorie (z. B.
+    "Mietwohnungen" vs. "Eigentumswohnungen") – die ist bei Kleinanzeigen
+    die einzige verlässliche Quelle, denn der Preis ist dort je nach
+    Kategorie Monatskaltmiete ODER Kaufpreis und ein separates
+    Kaltmieten-Feld existiert an Mietinseraten oft nicht. (Bug 14.12.2026:
+    790-€-Mietwohnungen standen als "kauf" in der DB.)
+    """
     hay = normalize_text(f"{preis_label or ''}")
-    if "kaltmiete" in hay or "warmmiete" in hay or "miete" in hay:
+    if "eigentum" in hay or "zum kauf" in hay or "kaufobjekt" in hay:
+        return "kauf"
+    if any(s in hay for s in ("kaltmiete", "warmmiete", "miete", "mietwohn",
+                              "zur miete", "mietobjekt", "miethaus")):
         return "miete"
     if kaltmiete not in (None, ""):
+        return "miete"
+    # Titel-Fallback nur, wenn die Kategorie nichts hergibt.
+    titel = normalize_text(text or "")
+    if "kaltmiete" in titel or "warmmiete" in titel:
         return "miete"
     return "kauf"
 

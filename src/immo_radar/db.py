@@ -239,3 +239,20 @@ class Database:
                      last_error=excluded.last_error, updated_at=excluded.updated_at""",
                 (portal, klasse, reason[:300], ts),
             )
+
+    def record_adapter_ready(self, portal: str, klasse: str) -> None:
+        """Adapter ist einsatzbereit (z. B. URL-Import), war aber noch nie
+        erfolgreich im Einsatz – weder 'ok' (kein last_ok-Lauf) noch
+        'disabled' (er ist ja aktiv)."""
+        ts = now_iso()
+        with self.transaction() as con:
+            con.execute(
+                """INSERT INTO adapter_health(portal, klasse, status, updated_at)
+                   VALUES(?,?, 'ready', ?)
+                   ON CONFLICT(portal) DO UPDATE SET
+                     klasse=excluded.klasse,
+                     status=CASE WHEN adapter_health.status='disabled'
+                                 THEN 'ready' ELSE adapter_health.status END,
+                     updated_at=excluded.updated_at""",
+                (portal, klasse, ts),
+            )

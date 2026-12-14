@@ -162,7 +162,9 @@ class KleinanzeigenAdapter(PortalAdapter):
             "portal_objekt_id": _objekt_id,
             "url": url,
             "titel": title,
-            "offer_type": detect_offer_type(title, kaltmiete=kaltmiete),
+            # Kategorie entscheidet (Miet- vs. Eigentumswohnungen) – der
+            # KA-Preis ist je nach Kategorie Miete ODER Kaufpreis.
+            "offer_type": detect_offer_type(title, preis_label=cat_text, kaltmiete=kaltmiete),
             "typ": detect_typ(cat_text or title, category=cat_text),
             "preis": preis,
             "plz": plz,
