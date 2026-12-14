@@ -69,6 +69,12 @@ fi
 
 grep -q "pct push 250" "$LOG" || { echo "pct push fehlt"; cat "$LOG"; exit 1; }
 grep -q "immo-radar-inner.sh" "$LOG" || { echo "Inner-Start fehlt"; cat "$LOG"; exit 1; }
-grep -q "pct start 250" "$LOG" || { echo "pct start fehlt"; cat "$LOG"; exit 1; }
+grep -qE "pct start 250|--start 1" "$LOG" || { echo "Container-Start fehlt"; cat "$LOG"; exit 1; }
+# Regressionen vom 14.12.2026: Template muss eine Datei sein (nicht "118.00MB"),
+# und net0 muss ip= enthalten, sonst startet der CT ohne Netzwerk.
+grep -q "debian-1[23]-standard[^ ]*_amd64.tar.zst" "$LOG" || { echo "Template-Datei fehlt im pct-Aufruf"; cat "$LOG"; exit 1; }
+if grep -q "pct create" "$LOG" && ! grep "pct create" "$LOG" | grep -q "ip=dhcp"; then
+  echo "net0 ohne ip=dhcp"; cat "$LOG"; exit 1
+fi
 echo "MOCK-INSTALL OK (pct-Aufrufe protokolliert)"
 cat "$LOG"

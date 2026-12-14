@@ -178,13 +178,46 @@ ensure_template() {
   msg_ok "Template: $CT_TEMPLATE"
 }
 
+verify_ct_started() {
+  local status
+  status="$(pct status "$CT_ID" 2>/dev/null | awk '{print $2}')"
+  [ "$status" = "running" ] || die "Container $CT_ID läuft nicht (Status: ${status:-unbekannt})"
+  msg_ok "Container $CT_ID läuft"
+}
+
+# Ohne ip=dhcp in net0 schreibt PVE kein eth0 in /etc/network/interfaces –
+# der Container startet dann ganz ohne Netzwerk (eth0 DOWN, kein DNS).
+# Beim Erstellen setzen wir ip= direkt in net0 (wie MediathekLoader);
+# diese Funktion heilt Bestands-CTs, denen es fehlt (z. B. CT 109 vom
+# 14.12.2026, erstellt ohne ip=): net0 korrigieren + Neustart.
+ensure_net0_dhcp() {
+  local cur
+  cur="$(pct config "$CT_ID" 2>/dev/null | awk -F': *' '/^net0:/{print $2; exit}')"
+  case "$cur" in
+    *ip=*) return 0 ;;
+  esac
+  msg_warn "net0 ohne ip= gefunden ('$cur') – setze ip=${CT_IP:-dhcp} und starte Container neu …"
+  pct set "$CT_ID" --net0 "name=eth0,bridge=${CT_BRIDGE},ip=${CT_IP:-dhcp},firewall=0" >/dev/null 2>&1 || true
+  pct restart "$CT_ID" >/dev/null 2>&1 || pct start "$CT_ID" >/dev/null 2>&1 || true
+  verify_ct_started
+}
+
 wait_network() {
   local tries=0
-  while (( tries < 30 )); do
-    if pct exec "$CT_ID" -- getent hosts deb.debian.org >/dev/null 2>&1; then return 0; fi
+  while (( tries < 45 )); do
+    if pct exec "$CT_ID" -- getent hosts deb.debian.org >/dev/null 2>&1; then
+      msg_ok "Netz im Container erreichbar"
+      return 0
+    fi
     tries=$((tries+1)); sleep 2
   done
-  die "Container-Netzwerk nach 60 s nicht bereit."
+  # Diagnose mitliefern, statt nur abzubrechen (eth0-Status, IP, resolv.conf)
+  msg_error "Container-Netzwerk nach 90 s nicht bereit – Diagnose:"
+  pct status "$CT_ID" 2>/dev/null || true
+  pct exec "$CT_ID" -- ip -br addr 2>/dev/null || true
+  pct exec "$CT_ID" -- cat /etc/resolv.conf 2>/dev/null || true
+  pct exec "$CT_ID" -- journalctl -u networking --no-pager -n 10 2>/dev/null || true
+  die "Netzwerk prüfen (DHCP/DNS/Bridge ${CT_BRIDGE}) – Container ${CT_ID} bleibt bestehen: pct enter ${CT_ID}"
 }
 
 transfer_and_install() {
@@ -261,19 +294,20 @@ main() {
     CT_STORAGE="$(pick_storage)"
     ensure_template
     msg_info "Erstelle LXC ${CT_ID} (${CT_HOSTNAME}, ${CT_MEMORY} MB RAM, ${CT_ROOTFS} GB, Storage ${CT_STORAGE}) …"
-    local -a ip_args=()
-    [ -n "$CT_IP" ] && ip_args=(--ip "$CT_IP")
+    # ip= DIREKT in net0 eintragen (wie MediathekLoader): separates --ip
+    # oder ganz ohne ip= lässt PVE ohne eth0-Konfig starten (s. o.).
     pct create "$CT_ID" "$CT_TEMPLATE" \
       --hostname "$CT_HOSTNAME" \
       --cores "$CT_CORES" --memory "$CT_MEMORY" --swap "$DEFAULT_SWAP" \
       --rootfs "${CT_STORAGE}:${CT_ROOTFS}" \
-      --net0 "name=eth0,bridge=${CT_BRIDGE},firewall=1" \
+      --net0 "name=eth0,bridge=${CT_BRIDGE},ip=${CT_IP:-dhcp},firewall=0" \
       --unprivileged "$UNPRIVILEGED" --features nesting=1,keyctl=1 \
       --onboot 1 --timezone "${TZ_NAME}" \
-      "${ip_args[@]}"
-    pct start "$CT_ID"
+      --start 1
   fi
 
+  verify_ct_started
+  ensure_net0_dhcp
   wait_network
   transfer_and_install
   verify || true
