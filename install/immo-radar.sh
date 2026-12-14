@@ -192,7 +192,8 @@ verify_ct_started() {
 # 14.12.2026, erstellt ohne ip=): net0 korrigieren + Neustart.
 ensure_net0_dhcp() {
   local cur
-  cur="$(pct config "$CT_ID" 2>/dev/null | awk -F': *' '/^net0:/{print $2; exit}')"
+  # cut statt awk ': *' – sonst zerschneidet das Feld die MAC-Adresse.
+  cur="$(pct config "$CT_ID" 2>/dev/null | grep '^net0:' | cut -d: -f2- | sed 's/^ *//')"
   case "$cur" in
     *ip=*) return 0 ;;
   esac
@@ -208,6 +209,13 @@ wait_network() {
     if pct exec "$CT_ID" -- getent hosts deb.debian.org >/dev/null 2>&1; then
       msg_ok "Netz im Container erreichbar"
       return 0
+    fi
+    # Race nach (Re)Start mit korrigiertem net0: PVE schreibt die eth0-
+    # Stanza erst, networking.service ist da schon durchgelaufen →
+    # eth0 UP, aber kein dhclient-Lease (CT 109, 14.12.2026; manuelles
+    # dhclient bekam sofort ein Lease). Alle ~16 s einmal nachhelfen.
+    if (( tries > 0 && tries % 8 == 0 )); then
+      pct exec "$CT_ID" -- sh -c 'ip link set eth0 up 2>/dev/null; timeout 20 dhclient -1 eth0 >/dev/null 2>&1; true' >/dev/null 2>&1 || true
     fi
     tries=$((tries+1)); sleep 2
   done
