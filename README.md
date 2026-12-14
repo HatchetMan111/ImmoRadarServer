@@ -1,5 +1,8 @@
 # 🏠 ImmoRadar – Immobilien-Metasuche zum Selbsthosten
 
+**Repo:** https://github.com/HatchetMan111/ImmoRadarServer · Port `8782` ·
+Proxmox-LXC (2 vCPU / 4 GB / 32 GB) · Einzeiler-Installer unten.
+
 Selbst gehosteter Nachbau der Kernfunktionen von ImmoMetrica als Proxmox-LXC:
 Inserate aus mehreren Quellen sammeln, Dubletten zusammenführen,
 **Preishistorie** führen (Preissenkungen!), **Rendite/Cashflow** pro Objekt
@@ -65,7 +68,7 @@ Adapter-Health-Dashboard zeigt je Portal den letzten Lauf und die
 Auf dem **Proxmox-Host als root** ausführen (nicht im Container):
 
 ```sh
-bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ImmoRadar/main/install/immo-radar.sh)"
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ImmoRadarServer/main/install/immo-radar.sh)"
 ```
 
 Der Installer erstellt einen unprivilegierten LXC (`nesting=1,keyctl=1`,

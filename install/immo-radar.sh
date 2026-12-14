@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 #  🏠 ImmoRadar – One-Click-Installer (Proxmox VE)
-#  https://github.com/HatchetMan111/ImmoRadar
+#  https://github.com/HatchetMan111/ImmoRadarServer
 #
 #  Immobilien-Metasuche (wie ImmoMetrica, aber selbst gehostet): Inserate aus
 #  mehreren Portalen sammeln, Dubletten zusammenführen, Preishistorie führen,
@@ -13,7 +13,7 @@
 #  Adapter) – hier wird kein Chromium gebraucht.
 #
 #  Installation (auf dem Proxmox-Host als root):
-#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ImmoRadar/main/install/immo-radar.sh)"
+#    bash -c "$(wget -qLO - https://raw.githubusercontent.com/HatchetMan111/ImmoRadarServer/main/install/immo-radar.sh)"
 #
 #  Optionen: --id <n> --hostname <name> --port <n> --cores <n> --memory <MB>
 #            --rootfs <GB> --storage <name> --kleinanzeigen-url <http://…:8000>
@@ -33,7 +33,7 @@ fi
 
 APP_NAME="immo-radar"
 CT_HOSTNAME="immo-radar"
-REPO="HatchetMan111/ImmoRadar"
+REPO="HatchetMan111/ImmoRadarServer"
 RAW_URL="https://raw.githubusercontent.com/${REPO}/main/install/immo-radar.sh"
 TARBALL_URL="https://github.com/${REPO}/archive/refs/heads/main.tar.gz"
 APP_PORT="8782"

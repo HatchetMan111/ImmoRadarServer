@@ -1,6 +1,6 @@
 [Unit]
 Description=ImmoRadar – Immobilien-Metasuche (API, UI, Poller-Worker)
-Documentation=https://github.com/HatchetMan111/ImmoRadar
+Documentation=https://github.com/HatchetMan111/ImmoRadarServer
 After=network-online.target
 Wants=network-online.target
 
