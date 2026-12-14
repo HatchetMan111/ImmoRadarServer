@@ -3,7 +3,7 @@
 **Repo:** https://github.com/HatchetMan111/ImmoRadarServer · Port `8782` ·
 Proxmox-LXC (2 vCPU / 4 GB / 32 GB) · Einzeiler-Installer unten.
 
-Selbst gehosteter Nachbau der Kernfunktionen von ImmoMetrica als Proxmox-LXC:
+Selbst gehostete Immobilien-Metasuche als Proxmox-LXC:
 Inserate aus mehreren Quellen sammeln, Dubletten zusammenführen,
 **Preishistorie** führen (Preissenkungen!), **Rendite/Cashflow** pro Objekt
 rechnen, Objekte **unter dem Archiv-Median** filtern und sich per
@@ -29,7 +29,7 @@ Poller. Kein Docker, keine Datenbank-Migrationen, kein nginx.
   Rendite, Cashflow/Monat, Eigenkapitalrendite. Alle Annahmen (Zins/Tilgung,
   Leerstand, Instandhaltung, Verwaltung) sind Einstellungen; Vorschau-API
   für Slider im Frontend.
-- **„Unter Marktwert“ ohne Sprengnetter:** rollierender €/m²-Median (90 Tage)
+- **„Unter Marktwert“ ohne externe Lizenzdaten:** rollierender €/m²-Median (90 Tage)
   je PLZ-5 → PLZ-3 → PLZ-2 aus dem eigenen Archiv, mit Mindest-Sample (n≥20)
   und ehrlicher Confidence („dünne Datenbasis“ statt Scheingenauigkeit).
   Das ist ein Angebots-Median, **kein Verkehrswert**.
@@ -141,7 +141,7 @@ bash -n install/immo-radar.sh install/immo-radar-inner.sh
 - **Phase 3 (öffentlich):** Login/Mandanten, Lizenzfeed-Aggregator
   (Klasse D) gegen echtes Budget, Import von Grundstücksmarktberichten
   als Bewertungs-Kontext, Export-API.
-- Archiv seit 2018 wie beim Original ist **nicht** kopierbar – das Archiv
+- Ein Archiv seit 2018, wie es kommerzielle Anbieter haben, ist **nicht** kopierbar – das Archiv
   beginnt mit dem ersten eigenen Poll und wird mit der Zeit zur Stärke.
 - Scout24/Immowelt-Vollabdeckung geht bei 0 € und ohne Umgehung der
   Bot-Mauer (401/403) bewusst nicht. URL-Import fängt, was lesbar ist;

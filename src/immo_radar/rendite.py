@@ -1,4 +1,4 @@
-"""Rendite-/Cashflow-Rechner (eigen, ohne Sprengnetter).
+"""Rendite-/Cashflow-Rechner (eigen, ohne externe Lizenzdaten).
 
 Transparent: alle Annahmen sind Parameter mit Defaults aus den Settings.
 Kaufnebenkosten: Grunderwerbsteuer je Bundesland + Notar/Grundbuch ~1,5 %

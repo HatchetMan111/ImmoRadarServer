@@ -1,9 +1,10 @@
-"""Markt-Ersatz für Sprengnetter: Median-€/m² aus dem eigenen Archiv.
+"""Markt-Ersatz für externe Bewertungs-Lizenzdaten: Median-€/m² aus dem eigenen Archiv.
 
 Rollierend (90 Tage), je PLZ-5 → PLZ-3 → PLZ-2 mit Fallback-Kette und
 Mindest-Sample. Unterhalb der Schwelle lieber „zu dünne Daten“ sagen als
-eine falsche Genauigkeit vorzutäuschen (Abweichung zum Original ist
-bewusst dokumentiert: Das ist ein Angebots-Median, kein Verkehrswert).
+eine falsche Genauigkeit vorzutäuschen (bewusste Abweichung zu
+kommerziellen Bewertungsdiensten, im README dokumentiert: Das ist ein
+Angebots-Median, kein Verkehrswert).
 """
 
 from __future__ import annotations

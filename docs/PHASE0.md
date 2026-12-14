@@ -12,7 +12,7 @@ Vor dem ersten Code geprüft (von dieser Maschine/IP aus):
 | immobilien.de | **HTTP 403** | Nicht als Klasse-B-Portal gestartet |
 | kleinanzeigen.de (Suche) | HTTP 200, JSON-LD vorhanden | **Klasse-B-Startportal** über den bestehenden lokalen Scraper-LXC (`KleinanzeigenAPI-Proxmox`, DanielWTE-API, sequenziell + ≥5 s Pause) |
 | ebay.de | HTTP 403 (Website); Browse-API ist offiziell, Immobilienbestand aber marginal | Optionaler Klasse-A-Adapter (später), niedrige Priorität |
-| immometrica.de (Original) | HTTP 200 | Funktionsvorbild: Metasuche, Preishistorie, Rendite-Filter, Suchagenten, Sprengnetter-Bewertung (hier durch eigenen Median ersetzt) |
+| Kommerzielle Referenz-Website | HTTP 200 | Funktionsumfang als Vorlage: Metasuche, Preishistorie, Rendite-Filter, Suchagenten, externe Bewertung (hier durch eigenen Median ersetzt) |
 
 ## Adapter-Klassen (Legalität absteigend)
 

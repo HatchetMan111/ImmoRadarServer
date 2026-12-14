@@ -3,7 +3,7 @@
 #  🏠 ImmoRadar – One-Click-Installer (Proxmox VE)
 #  https://github.com/HatchetMan111/ImmoRadarServer
 #
-#  Immobilien-Metasuche (wie ImmoMetrica, aber selbst gehostet): Inserate aus
+#  Immobilien-Metasuche zum Selbsthosten: Inserate aus
 #  mehreren Portalen sammeln, Dubletten zusammenführen, Preishistorie führen,
 #  Rendite/Cashflow rechnen, per Suchagent + Telegram/E-Mail alarmieren.
 #
