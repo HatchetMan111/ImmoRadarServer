@@ -1,0 +1,33 @@
+[Unit]
+Description=ImmoRadar – Immobilien-Metasuche (API, UI, Poller-Worker)
+Documentation=https://github.com/HatchetMan111/ImmoRadar
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=immo-radar
+Group=immo-radar
+WorkingDirectory=/opt/immo-radar
+EnvironmentFile=/opt/immo-radar/.env
+# src-Layout: das Paket liegt unter src/immo_radar – ohne diesen Pfad
+# findet `python -m immo_radar.api` das Modul nicht.
+Environment=PYTHONPATH=/opt/immo-radar/src
+ExecStart=/opt/immo-radar/venv/bin/python -m immo_radar.api
+Restart=always
+RestartSec=3
+StandardOutput=journal
+StandardError=journal
+
+# Härtung: die App liest nur ihre eigene DB und schreibt in /opt/immo-radar/data.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/opt/immo-radar/data
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target
